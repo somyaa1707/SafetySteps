@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safety Quiz — SafetySteps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <div class="page-icon theme-quiz" id="page-icon"></div>
+        <div>
+          <h1 class="page-title">Safety Quiz</h1>
+          <p class="page-subtitle">Test your campus emergency knowledge and view your personalized Quiz Result.</p>
+        </div>
+      </div>
+      <a href="index.html" class="back-link">
+        <span id="back-arrow"></span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+    <div class="quiz-shell">
+      <!-- Previous Result Quick Banner (if exists) -->
+      <div class="card" id="last-result-banner" hidden style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+        <div>
+          <strong style="display:block;">Previous Quiz Result Saved</strong>
+          <span style="font-size:0.86rem;color:var(--text-muted);" id="last-result-summary"></span>
+        </div>
+        <button type="button" class="btn btn-outline" id="view-saved-result-btn">View Quiz Result</button>
+      </div>
+
+      <!-- Active Quiz Card -->
+      <section class="card" id="quiz-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <span class="feature-tag" style="background:var(--quiz-soft);color:#6d28d9;" id="q-category">Campus Safety</span>
+          <span style="font-size:0.86rem;font-weight:700;color:var(--text-muted);" id="q-counter">Question 1 of 6</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:16.6%;"></div>
+        </div>
+
+        <h2 style="font-size:1.25rem;line-height:1.35;" id="q-text"></h2>
+        <div class="option-list" id="q-options"></div>
+
+        <div id="q-feedback" hidden style="padding:13px 15px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);font-size:0.88rem;margin-bottom:16px;"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span style="font-size:0.82rem;color:var(--text-light);" id="q-hint">Select an answer to continue.</span>
+          <button type="button" class="btn btn-primary" id="next-btn" disabled style="background:var(--quiz);">
+            Next Question
+          </button>
+        </div>
+      </section>
+
+      <!-- Quiz Result Card -->
+      <section class="card" id="result-card" hidden>
+        <div class="result-hero">
+          <div class="score-ring" id="score-ring">
+            <div class="score-ring-inner">
+              <strong id="result-percent">0%</strong>
+              <span style="font-size:0.75rem;color:var(--text-light);font-weight:600;" id="result-fraction">0 / 6</span>
+            </div>
+          </div>
+          <span class="feature-tag" style="background:#ede9fe;color:#6d28d9;" id="result-rank">Campus Safety Pro</span>
+          <h2 style="font-size:1.5rem;margin-top:10px;" id="result-headline">Quiz Result</h2>
+          <p style="color:var(--text-muted);font-size:0.92rem;max-width:520px;margin:6px auto 0;" id="result-message"></p>
+        </div>
+
+        <div class="section-heading">
+          <h2>Answer Review &amp; Explanations</h2>
+          <span>Learn from each scenario</span>
+        </div>
+        <div id="review-list"></div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+          <button type="button" class="btn btn-primary" id="retake-btn" style="background:var(--quiz);">Retake Safety Quiz</button>
+          <a href="tips.html" class="btn btn-outline">Review Safety Tips</a>
+          <a href="index.html" class="btn btn-outline">Return Home</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="mobile-nav"></nav>
+
+  <script src="app.js"></script>
+  <script>
+    SafetyApp.renderChrome('quiz');
+    document.getElementById('page-icon').innerHTML = SafetyApp.getIconSvg('quiz', 25);
+    document.getElementById('back-arrow').innerHTML = SafetyApp.getIconSvg('arrowLeft', 16);
+
+    const QUESTIONS = [
+      {
+        category: 'Fire & Evacuation',
+        question: 'A fire alarm sounds on the 4th floor of your residence hall. What is the safest way to exit?',
+        options: [
+          'Take the elevator quickly before smoke reaches the lobby',
+          'Use the nearest enclosed stairwell and close doors behind you',
+          'Wait inside your dorm room until a friend texts what is happening',
+          'Pack your laptop and books before heading out'
+        ],
+        correct: 1,
+        explanation: 'Never use elevators during a fire alarm—power failure or smoke shafts can trap you. Always exit immediately via stairs.'
+      },
+      {
+        category: 'Late-Night Walk',
+        question: 'You finish studying at 11:30 PM and need to cross campus alone. What is the best practice?',
+        options: [
+          'Cut through the dark athletic field to save 4 minutes',
+          'Wear noise-canceling headphones at full volume to relax',
+          'Use well-lit main paths, request a Campus Escort, or share your live location',
+          'Leave your phone in your backpack so it is out of sight'
+        ],
+        correct: 2,
+        explanation: 'Lit walkways, Campus Security escort shuttles, and keeping one ear free significantly improve late-night visibility and safety.'
+      },
+      {
+        category: 'Cyber Safety',
+        question: 'You receive an urgent email claiming your student account will be deleted unless you enter your password on an external link. What should you do?',
+        options: [
+          'Click the link immediately and log in to prevent deletion',
+          'Reply with your student ID and password to verify ownership',
+          'Ignore the link, inspect the sender domain, and verify directly via the official university portal',
+          'Forward the email to classmates to ask if they clicked it'
+        ],
+        correct: 2,
+        explanation: 'Urgent account-deletion threats are classic phishing tactics. Always navigate directly to official campus portals and report suspicious emails to IT.'
+      },
+      {
+        category: 'Medical First Aid',
+        question: 'A classmate falls off a scooter and complains of severe neck and back pain. What is your immediate priority?',
+        options: [
+          'Help them stand up and walk to the medical clinic',
+          'Keep them still, call Campus Medical/EMS, and ensure the area around them is safe',
+          'Give them cold water and ask them to stretch their neck',
+          'Remove their backpack by lifting their shoulders'
+        ],
+        correct: 1,
+        explanation: 'Suspected spinal or neck injuries should never be moved unless there is immediate danger like fire or oncoming traffic.'
+      },
+      {
+        category: 'Campus Emergency',
+        question: 'During a verified campus security threat alert, what are the three standard response actions?',
+        options: [
+          'Film, Post, and Wait',
+          'Run, Hide, Tell',
+          'Stop, Drop, and Roll',
+          'Search, Lock, and Call Friends'
+        ],
+        correct: 1,
+        explanation: 'Run (evacuate safely if possible), Hide (lock/barricade and silence phone if exit is blocked), and Tell (notify responders when safe).'
+      },
+      {
+        category: 'Preparedness',
+        question: 'Which pair of contacts should every student store as priority ICE (In Case of Emergency) numbers?',
+        options: [
+          'Campus Security Dispatch and a trusted Family/Guardian contact',
+          'A food delivery driver and a study group chat',
+          'Only your own secondary phone number',
+          'An unverified social media account'
+        ],
+        correct: 0,
+        explanation: 'Having both 24/7 Campus Security and a trusted family/guardian contact ensures fast local response and family notification.'
+      }
+    ];
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    let currentIdx = 0;
+    let userAnswers = [];
+    let answeredCurrent = false;
+
+    const quizCard = document.getElementById('quiz-card');
+    const resultCard = document.getElementById('result-card');
+    const lastBanner = document.getElementById('last-result-banner');
+
+    function checkSavedBanner() {
+      const saved = SafetyApp.getQuizResult();
+      if (saved) {
+        lastBanner.hidden = false;
+        document.getElementById('last-result-summary').textContent =
+          `Score: ${saved.score}/${saved.total} (${saved.percent}%) • ${saved.rank}`;
+      } else {
+        lastBanner.hidden = true;
+      }
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIdx];
+      answeredCurrent = false;
+      document.getElementById('q-category').textContent = q.category;
+      document.getElementById('q-counter').textContent = `Question ${currentIdx + 1} of ${QUESTIONS.length}`;
+      document.getElementById('progress-fill').style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById('q-text').textContent = q.question;
+      document.getElementById('q-feedback').hidden = true;
+      document.getElementById('q-hint').textContent = 'Select an answer to see instant explanation.';
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIdx === QUESTIONS.length - 1 ? 'Show Quiz Result' : 'Next Question';
+
+      const optionsEl = document.getElementById('q-options');
+      optionsEl.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" class="quiz-option" data-idx="${idx}">
+          <span class="option-letter">${LETTERS[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      optionsEl.querySelectorAll('.quiz-option').forEach(btn => {
+        btn.addEventListener('click', () => handleOptionSelect(Number(btn.dataset.idx)));
+      });
+    }
+
+    function handleOptionSelect(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = QUESTIONS[currentIdx];
+      const isCorrect = selectedIdx === q.correct;
+      userAnswers[currentIdx] = selectedIdx;
+
+      const buttons = document.querySelectorAll('#q-options .quiz-option');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correct) btn.classList.add('correct');
+        else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('q-feedback');
+      fb.hidden = false;
+      fb.style.borderColor = isCorrect ? '#a7f3d0' : '#fecdd3';
+      fb.style.background = isCorrect ? '#ecfdf5' : '#fff1f2';
+      fb.innerHTML = `
+        <strong style="color:${isCorrect ? '#065f46' : '#9f1239'};">
+          ${isCorrect ? 'Correct!' : 'Not quite — here is why:'}
+        </strong>
+        <p style="margin-top:4px;color:var(--text-muted);">${q.explanation}</p>
+      `;
+
+      document.getElementById('q-hint').textContent = 'Ready for the next step.';
+      document.getElementById('next-btn').disabled = false;
+    }
+
+    function computeRank(percent) {
+      if (percent >= 85) return { rank: 'Campus Safety Champion', msg: 'Outstanding! You know how to respond swiftly and safely across campus emergencies.' };
+      if (percent >= 60) return { rank: 'Prepared Student', msg: 'Solid safety instincts! Review the missed scenarios below to sharpen your readiness.' };
+      return { rank: 'Safety Starter', msg: 'Good practice run! Visit Safety Tips to boost your emergency response score.' };
+    }
+
+    function showQuizResult(resultObj) {
+      quizCard.hidden = true;
+      resultCard.hidden = false;
+      lastBanner.hidden = true;
+
+      document.getElementById('score-ring').style.setProperty('--pct', `${resultObj.percent}%`);
+      document.getElementById('result-percent').textContent = `${resultObj.percent}%`;
+      document.getElementById('result-fraction').textContent = `${resultObj.score} / ${resultObj.total}`;
+      document.getElementById('result-rank').textContent = resultObj.rank;
+      document.getElementById('result-headline').textContent = `Quiz Result: ${resultObj.score} out of ${resultObj.total} Correct`;
+      document.getElementById('result-message').textContent = resultObj.message;
+
+      const answers = resultObj.answers || userAnswers;
+      document.getElementById('review-list').innerHTML = QUESTIONS.map((q, idx) => {
+        const picked = answers[idx];
+        const ok = picked === q.correct;
+        return `
+          <div class="review-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+              <strong style="font-size:0.94rem;">${idx + 1}. ${q.question}</strong>
+              <span class="status-pill ${ok ? 'status-ok' : 'status-warn'}" style="${ok ? '' : 'background:#ffe4e6;color:#9f1239;'}">
+                ${ok ? 'Correct' : 'Missed'}
+              </span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--text-muted);">
+              <strong>Correct Answer:</strong> ${q.options[q.correct]}
+            </p>
+            <p style="font-size:0.82rem;color:var(--text-light);margin-top:4px;">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('next-btn').addEventListener('click', async () => {
+      if (currentIdx < QUESTIONS.length - 1) {
+        currentIdx += 1;
+        renderQuestion();
+      } else {
+        const score = QUESTIONS.reduce((sum, q, i) => sum + (userAnswers[i] === q.correct ? 1 : 0), 0);
+        const percent = Math.round((score / QUESTIONS.length) * 100);
+        const { rank, msg } = computeRank(percent);
+        const resultObj = { score, total: QUESTIONS.length, percent, rank, message: msg, answers: userAnswers };
+        await SafetyApp.saveQuizResult(resultObj);
+        showQuizResult(resultObj);
+        SafetyApp.showToast(`Quiz complete! You scored ${percent}%`);
+      }
+    });
+
+    document.getElementById('retake-btn').addEventListener('click', () => {
+      currentIdx = 0;
+      userAnswers = [];
+      resultCard.hidden = true;
+      quizCard.hidden = false;
+      renderQuestion();
+      checkSavedBanner();
+    });
+
+    document.getElementById('view-saved-result-btn').addEventListener('click', () => {
+      const saved = SafetyApp.getQuizResult();
+      if (saved) showQuizResult(saved);
+    });
+
+    checkSavedBanner();
+    renderQuestion();
+    window.addEventListener('safetysteps:updated', checkSavedBanner);
+    SafetyApp.init('quiz');
+  </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Contacts — SafetySteps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <div class="page-icon theme-contacts" id="page-icon"></div>
+        <div>
+          <h1 class="page-title">Emergency Contacts</h1>
+          <p class="page-subtitle">Your saved contacts for campus security, medical help, and trusted family.</p>
+        </div>
+      </div>
+      <a href="index.html" class="back-link">
+        <span id="back-arrow"></span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+    <div class="contacts-toolbar">
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="contact-search" placeholder="Search saved contacts by name, role, or number..." />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="filter-pills"></div>
+    </div>
+
+    <div class="contacts-layout">
+      <!-- Saved Contacts Grid -->
+      <section>
+        <div class="section-heading">
+          <h2>Saved Contacts</h2>
+          <span id="contact-count">0 contacts</span>
+        </div>
+        <div class="contacts-grid" id="contacts-grid"></div>
+      </section>
+
+      <!-- Add New Contact Form -->
+      <aside class="card">
+        <div class="section-heading">
+          <h2>Add Saved Contact</h2>
+          <span>ICE Directory</span>
+        </div>
+        <form id="add-contact-form" class="form-grid">
+          <div class="field">
+            <label for="c-name">Contact Name</label>
+            <input id="c-name" type="text" placeholder="e.g., Alex Rivera (Roommate)" required />
+          </div>
+          <div class="field">
+            <label for="c-role">Role / Relationship</label>
+            <input id="c-role" type="text" placeholder="e.g., Hostel Neighbor / Advisor" required />
+          </div>
+          <div class="field">
+            <label for="c-phone">Phone Number</label>
+            <input id="c-phone" type="tel" placeholder="e.g., +1 (555) 390-4412" required />
+          </div>
+          <div class="field">
+            <label for="c-category">Category</label>
+            <select id="c-category">
+              <option value="Family">Family / Guardian</option>
+              <option value="Campus">Campus Security / Staff</option>
+              <option value="Medical">Medical</option>
+              <option value="Support">Support / Friend</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="c-priority" style="width:17px;height:17px;accent-color:var(--primary);" />
+            Mark as Priority SOS Contact
+          </label>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">
+            Save Emergency Contact
+          </button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="mobile-nav"></nav>
+
+  <script src="app.js"></script>
+  <script>
+    SafetyApp.renderChrome('contacts');
+    document.getElementById('page-icon').innerHTML = SafetyApp.getIconSvg('contacts', 25);
+    document.getElementById('back-arrow').innerHTML = SafetyApp.getIconSvg('arrowLeft', 16);
+
+    const COLORS = ['#2563eb', '#059669', '#7c3aed', '#0891b2', '#e11d48', '#d97706'];
+    const CATEGORIES = ['All', 'Priority', 'Campus', 'Family', 'Medical', 'Support'];
+    let activeFilter = 'All';
+    let searchTerm = '';
+
+    function initials(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+    }
+
+    function renderFilterPills() {
+      const wrap = document.getElementById('filter-pills');
+      wrap.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="scenario-btn ${cat === activeFilter ? 'active' : ''}"
+          style="${cat === activeFilter ? 'background:var(--primary);border-color:var(--primary);' : 'border-color:var(--border);'}"
+          data-cat="${cat}">${cat}</button>
+      `).join('');
+
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.cat;
+          renderFilterPills();
+          renderContacts();
+        });
+      });
+    }
+
+    function renderContacts() {
+      const contacts = SafetyApp.getContacts();
+      const filtered = contacts.filter(c => {
+        const matchesFilter =
+          activeFilter === 'All' ||
+          (activeFilter === 'Priority' && c.priority) ||
+          c.category === activeFilter;
+        const q = searchTerm.trim().toLowerCase();
+        const matchesSearch = !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.role.toLowerCase().includes(q) ||
+          c.phone.toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      });
+
+      document.getElementById('contact-count').textContent = `${filtered.length} of ${contacts.length} shown`;
+
+      const grid = document.getElementById('contacts-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">
+            No saved contacts match your current filter. Try clearing the search or adding a contact.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => `
+        <article class="contact-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;">
+              <div class="contact-head">
+                <div class="avatar" style="background:${c.color || '#2563eb'};">${initials(c.name)}</div>
+                <div>
+                  <strong style="display:block;font-size:0.98rem;line-height:1.2;">${c.name}</strong>
+                  <span class="contact-role">${c.role}</span>
+                </div>
+              </div>
+              ${c.priority ? `<span class="status-pill" style="background:#ffe4e6;color:#be123c;">ICE</span>` : `<span class="status-pill" style="background:#f1f5f9;color:#475569;">${c.category}</span>`}
+            </div>
+            <div class="contact-phone">${c.phone}</div>
+          </div>
+
+          <div class="contact-actions">
+            <button type="button" class="btn btn-primary call-btn" data-name="${c.name}" data-phone="${c.phone}">
+              Call Now
+            </button>
+            <button type="button" class="btn btn-outline toggle-ice-btn" data-id="${c.id}">
+              ${c.priority ? 'Unpin ICE' : 'Pin ICE'}
+            </button>
+            <button type="button" class="btn btn-outline delete-btn" data-id="${c.id}" title="Remove contact" style="flex:0 0 auto;color:#be123c;">
+              Delete
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.call-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SafetyApp.showToast(`Simulated dial: ${btn.dataset.name} (${btn.dataset.phone})`);
+        });
+      });
+
+      grid.querySelectorAll('.toggle-ice-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await SafetyApp.toggleContactPriority(btn.dataset.id);
+          renderContacts();
+          SafetyApp.showToast('Updated priority ICE status');
+        });
+      });
+
+      grid.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await SafetyApp.deleteContact(btn.dataset.id);
+          renderContacts();
+          SafetyApp.showToast('Contact removed from Saved Contacts');
+        });
+      });
+    }
+
+    document.getElementById('contact-search').addEventListener('input', e => {
+      searchTerm = e.target.value;
+      renderContacts();
+    });
+
+    document.getElementById('add-contact-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const role = document.getElementById('c-role').value.trim();
+      const phone = document.getElementById('c-phone').value.trim();
+      const category = document.getElementById('c-category').value;
+      const priority = document.getElementById('c-priority').checked;
+
+      if (!name || !role || !phone) return;
+      const contacts = SafetyApp.getContacts();
+      await SafetyApp.addContact({
+        name,
+        role,
+        phone,
+        category,
+        priority,
+        color: COLORS[contacts.length % COLORS.length]
+      });
+      e.target.reset();
+      renderContacts();
+      SafetyApp.showToast(`${name} added to Saved Contacts!`);
+    });
+
+    renderFilterPills();
+    renderContacts();
+    window.addEventListener('safetysteps:updated', renderContacts);
+    SafetyApp.init('contacts');
+  </script>
+</body>
+</html>

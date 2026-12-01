@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safety Tips — SafetySteps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <div class="page-icon theme-tips" id="page-icon"></div>
+        <div>
+          <h1 class="page-title">Safety Tips</h1>
+          <p class="page-subtitle">Select a safety category below to review actionable campus protocols and checklists.</p>
+        </div>
+      </div>
+      <a href="index.html" class="back-link">
+        <span id="back-arrow"></span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+    <div class="section-heading">
+      <h2>Select Safety Category</h2>
+      <span id="tips-progress">0 / 18 tips reviewed</span>
+    </div>
+
+    <section class="category-grid" id="category-grid"></section>
+
+    <section class="tips-detail-grid">
+      <div class="card">
+        <div class="section-heading">
+          <h2 id="selected-cat-title">Campus &amp; Late-Night Walk</h2>
+          <span id="selected-cat-badge">Category Guide</span>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:16px;" id="selected-cat-desc"></p>
+        <div id="tips-list"></div>
+      </div>
+
+      <aside class="card">
+        <div class="section-heading">
+          <h2>Quick Do's &amp; Don'ts</h2>
+          <span>Essential Rules</span>
+        </div>
+        <div class="dos-donts">
+          <div class="do-box">
+            <strong style="color:#047857;">Do's</strong>
+            <ul id="dos-list"></ul>
+          </div>
+          <div class="dont-box">
+            <strong style="color:#be123c;">Don'ts</strong>
+            <ul id="donts-list"></ul>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <nav id="mobile-nav"></nav>
+
+  <script src="app.js"></script>
+  <script>
+    SafetyApp.renderChrome('tips');
+    document.getElementById('page-icon').innerHTML = SafetyApp.getIconSvg('tips', 25);
+    document.getElementById('back-arrow').innerHTML = SafetyApp.getIconSvg('arrowLeft', 16);
+
+    const TIP_CATEGORIES = [
+      {
+        id: 'night',
+        title: 'Campus & Night Walk',
+        short: 'Safe routes, escorts & blue-light phones',
+        desc: 'Stay visible, stick to lit pathways, and use campus shuttle or security escorts after dark.',
+        tips: [
+          { id: 't1', title: 'Use Well-Lit Main Walkways', body: 'Avoid dimly lit shortcuts behind buildings; choose main campus paths with CCTV and blue-light stations.' },
+          { id: 't2', title: 'Buddy System & Live ETA', body: 'Share your expected arrival time with a roommate or use My Location check-in before walking back.' },
+          { id: 't3', title: 'Request Campus Escort Service', body: 'Campus Security provides free late-night walking escorts or shuttles between dorms and libraries.' }
+        ],
+        dos: ['Keep one ear free without headphones', 'Keep phone battery above 20% before leaving', 'Save Campus Security in speed dial'],
+        donts: ['Walk alone through unlit parking lots', 'Accept rides from unverified strangers', 'Leave dorm doors propped open']
+      },
+      {
+        id: 'fire',
+        title: 'Dorm & Fire Safety',
+        short: 'Alarms, exits & appliance rules',
+        desc: 'Prevent dorm fires and know how to evacuate quickly if an alarm sounds.',
+        tips: [
+          { id: 't4', title: 'Know Two Exit Routes', body: 'Locate both your primary stairwell and an alternate fire exit on your dorm floor.' },
+          { id: 't5', title: 'Keep Hallways & Exits Clear', body: 'Never store bikes, shoes, or boxes near dorm doors or corridor fire exits.' },
+          { id: 't6', title: 'Use Surge-Protected Strips', body: 'Plug mini-fridges and high-watt appliances directly into wall outlets rather than daisy-chained cords.' }
+        ],
+        dos: ['Evacuate immediately on every alarm', 'Feel closed doors for heat before opening', 'Meet at the designated assembly lawn'],
+        donts: ['Use elevators during a fire alarm', 'Leave cooking appliances unattended', 'Cover or disable smoke detectors']
+      },
+      {
+        id: 'cyber',
+        title: 'Cyber & Digital Safety',
+        short: 'Wi-Fi, phishing & account security',
+        desc: 'Protect your student portal, financial accounts, and personal identity online.',
+        tips: [
+          { id: 't7', title: 'Enable 2-Factor Authentication', body: 'Turn on MFA for your university email, LMS, and banking apps to block unauthorized logins.' },
+          { id: 't8', title: 'Verify Scholarship & Fee Emails', body: 'Check sender domains carefully before clicking urgent links asking for student ID passwords.' },
+          { id: 't9', title: 'Lock Devices in Public Spaces', body: 'Enable auto-lock (30 seconds) on laptops and phones when studying in libraries or cafes.' }
+        ],
+        dos: ['Use campus WPA2/WPA3 secure Wi-Fi', 'Use unique passwords via a password manager', 'Report phishing emails to Campus IT'],
+        donts: ['Share OTP codes with anyone', 'Leave laptops unattended in study halls', 'Log into banking on open public Wi-Fi']
+      },
+      {
+        id: 'medical',
+        title: 'Medical & First Aid',
+        short: 'Injuries, heat stress & allergy action',
+        desc: 'Respond calmly and effectively during sudden illness, sports injuries, or allergic reactions.',
+        tips: [
+          { id: 't10', title: 'Carry Allergy & Medical Info', body: 'Keep your blood group, allergies, and ICE contact accessible on your phone lock screen.' },
+          { id: 't11', title: 'Know Automated Defibrillator (AED) Spots', body: 'Look for AED cabinets in campus gyms, student unions, and main lecture halls.' },
+          { id: 't12', title: 'Control Bleeding Safely', body: 'Apply firm, direct pressure with a clean cloth or sterile gauze while waiting for Student Health.' }
+        ],
+        dos: ['Call EMS immediately for chest pain or fainting', 'Stay with an unwell friend until help arrives', 'Stay hydrated during outdoor labs and sports'],
+        donts: ['Move someone with suspected neck/back trauma', 'Give medication without knowing allergies', 'Ignore sudden severe headaches or dizziness']
+      },
+      {
+        id: 'weather',
+        title: 'Weather & Disasters',
+        short: 'Storms, flooding & power outages',
+        desc: 'Prepare your dorm kit and follow campus alert sirens during severe weather events.',
+        tips: [
+          { id: 't13', title: 'Keep a 48-Hour Dorm Go-Bag', body: 'Pack a flashlight, power bank, bottled water, whistle, and basic first aid supplies.' },
+          { id: 't14', title: 'Avoid Flooded Campus Roads', body: 'Just 15 cm of moving water can knock you down; reroute to higher ground immediately.' },
+          { id: 't15', title: 'Shelter Away from Windows', body: 'During high winds or lightning storms, move to an interior hallway on a lower floor.' }
+        ],
+        dos: ['Subscribe to official Campus SMS alerts', 'Keep a portable phone power bank charged', 'Follow shelter-in-place announcements'],
+        donts: ['Touch downed power lines after storms', 'Shelter under tall isolated trees', 'Ignore campus weather evacuation advisories']
+      },
+      {
+        id: 'wellbeing',
+        title: 'Mental Health & Support',
+        short: 'Peer support, stress & crisis lines',
+        desc: 'Look out for yourself and fellow students with confidential campus support resources.',
+        tips: [
+          { id: 't16', title: 'Check In With Friends Regularly', body: 'Notice sudden withdrawal or sleep changes in peers and reach out with empathy and support.' },
+          { id: 't17', title: 'Use Campus Counseling Early', body: 'Book free confidential sessions before exam stress or homesickness becomes overwhelming.' },
+          { id: 't18', title: 'Save the 24/7 Crisis Hotline', body: 'Keep the Student Counseling & Crisis Line saved in your Contacts for anytime support.' }
+        ],
+        dos: ['Speak openly with a counselor or RA', 'Take breaks and maintain sleep routines', 'Support peers without judgment'],
+        donts: ['Isolate yourself during intense stress', 'Ignore a friend expressing hopelessness', 'Self-medicate to cope with academic pressure']
+      }
+    ];
+
+    let selectedCatId = TIP_CATEGORIES[0].id;
+
+    function renderCategories() {
+      const reviewed = new Set(SafetyApp.getReviewedTips());
+      document.getElementById('tips-progress').textContent = `${reviewed.size} / 18 tips reviewed`;
+
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = TIP_CATEGORIES.map(cat => {
+        const doneCount = cat.tips.filter(t => reviewed.has(t.id)).length;
+        return `
+          <button type="button" class="category-card ${cat.id === selectedCatId ? 'active' : ''}" data-id="${cat.id}">
+            <div class="cat-badge">${SafetyApp.getIconSvg('tips', 20)}</div>
+            <div>
+              <strong style="display:block;font-size:0.98rem;margin-bottom:3px;">${cat.title}</strong>
+              <span style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">${cat.short}</span>
+              <span class="status-pill ${doneCount === cat.tips.length ? 'status-ok' : 'status-warn'}">${doneCount}/${cat.tips.length} reviewed</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.category-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCatId = btn.dataset.id;
+          renderCategories();
+          renderDetails();
+        });
+      });
+    }
+
+    function renderDetails() {
+      const cat = TIP_CATEGORIES.find(c => c.id === selectedCatId) || TIP_CATEGORIES[0];
+      const reviewed = new Set(SafetyApp.getReviewedTips());
+
+      document.getElementById('selected-cat-title').textContent = cat.title;
+      document.getElementById('selected-cat-badge').textContent = `${cat.tips.length} Actionable Tips`;
+      document.getElementById('selected-cat-desc').textContent = cat.desc;
+
+      const listEl = document.getElementById('tips-list');
+      listEl.innerHTML = cat.tips.map(tip => {
+        const checked = reviewed.has(tip.id);
+        return `
+          <label class="tip-item" style="cursor:pointer;">
+            <input type="checkbox" class="tip-check" data-tip-id="${tip.id}" ${checked ? 'checked' : ''} />
+            <div>
+              <strong style="display:block;font-size:0.95rem;">${tip.title}</strong>
+              <p style="font-size:0.86rem;color:var(--text-muted);margin-top:2px;">${tip.body}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.tip-check').forEach(cb => {
+        cb.addEventListener('change', async () => {
+          await SafetyApp.toggleReviewedTip(cb.dataset.tipId);
+          renderCategories();
+          SafetyApp.showToast(cb.checked ? 'Tip marked as reviewed!' : 'Tip unchecked');
+        });
+      });
+
+      document.getElementById('dos-list').innerHTML = cat.dos.map(d => `<li>${d}</li>`).join('');
+      document.getElementById('donts-list').innerHTML = cat.donts.map(d => `<li>${d}</li>`).join('');
+    }
+
+    renderCategories();
+    renderDetails();
+    window.addEventListener('safetysteps:updated', () => {
+      renderCategories();
+      renderDetails();
+    });
+    SafetyApp.init('tips');
+  </script>
+</body>
+</html>

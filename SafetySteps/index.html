@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafetySteps — Student Safety Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="page-shell">
+    <div class="student-banner" id="student-banner">
+      <div>
+        <strong id="banner-title">Multi-Student Mode Ready</strong>
+        <span id="banner-sub" style="display:block;font-size:0.84rem;color:var(--text-muted);">
+          Sign in or register your Student ID so your contacts, tips, location, and quiz scores are saved to your personal database record.
+        </span>
+      </div>
+      <button type="button" class="btn btn-primary" id="banner-auth-btn" style="padding:9px 15px;font-size:0.84rem;">
+        Sign In / Register
+      </button>
+    </div>
+
+    <!-- Hero Dashboard Banner -->
+    <section class="hero-card">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            <span>Campus Safety Network Active</span>
+          </div>
+          <h1 class="hero-title">Stay Prepared, Connected, and Safe on Campus.</h1>
+          <p class="hero-desc">
+            Your all-in-one student safety model: run SOS emergency drills, access trusted contacts,
+            browse safety guides, check live location safe zones, and test your readiness.
+          </p>
+          <div class="hero-actions">
+            <a href="sos.html" class="btn btn-sos">
+              <span id="hero-sos-icon"></span>
+              Launch SOS Assistant
+            </a>
+            <a href="quiz.html" class="btn btn-white">
+              Take Safety Quiz
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-glass">
+            <div class="stat-label">Saved Contacts</div>
+            <div class="stat-value" id="stat-contacts">6</div>
+            <div class="stat-sub">Trusted ICE &amp; Campus</div>
+          </div>
+          <div class="stat-glass">
+            <div class="stat-label">Quiz Readiness</div>
+            <div class="stat-value" id="stat-quiz">Not Taken</div>
+            <div class="stat-sub" id="stat-quiz-sub">Complete 6 questions</div>
+          </div>
+          <div class="stat-glass">
+            <div class="stat-label">Tips Reviewed</div>
+            <div class="stat-value" id="stat-tips">0 / 18</div>
+            <div class="stat-sub">Across 6 categories</div>
+          </div>
+          <div class="stat-glass">
+            <div class="stat-label">Location Status</div>
+            <div class="stat-value" id="stat-loc">Standby</div>
+            <div class="stat-sub" id="stat-loc-sub">Tap My Location</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Core Features Grid -->
+    <div class="section-heading">
+      <h2>Safety Modules</h2>
+      <span>Select any feature to open its dedicated screen</span>
+    </div>
+
+    <section class="feature-grid">
+      <!-- 1. SOS Assistant -->
+      <a href="sos.html" class="feature-card sos-card theme-sos">
+        <div>
+          <div class="feature-top">
+            <div class="feature-icon" id="icon-sos"></div>
+            <span class="feature-tag">Immediate Response</span>
+          </div>
+          <h3>SOS Assistant</h3>
+          <p>
+            Run a safe <strong>Confirm SOS Simulation</strong> drill for medical, fire, late-night walk,
+            or campus emergencies and get clear, step-by-step emergency instructions immediately.
+          </p>
+        </div>
+        <div class="feature-footer">
+          <span>Open SOS Simulation &amp; Instructions</span>
+          <span class="arrow-slot"></span>
+        </div>
+      </a>
+
+      <!-- 2. Emergency Contacts -->
+      <a href="contacts.html" class="feature-card theme-contacts">
+        <div>
+          <div class="feature-top">
+            <div class="feature-icon" id="icon-contacts"></div>
+            <span class="feature-tag">Trusted Network</span>
+          </div>
+          <h3>Emergency Contacts</h3>
+          <p>
+            View saved campus security, national emergency lines, medical clinics, and family ICE numbers,
+            or add your own custom contacts.
+          </p>
+        </div>
+        <div class="feature-footer">
+          <span>View Saved Contacts</span>
+          <span class="arrow-slot"></span>
+        </div>
+      </a>
+
+      <!-- 3. Safety Tips -->
+      <a href="tips.html" class="feature-card theme-tips">
+        <div>
+          <div class="feature-top">
+            <div class="feature-icon" id="icon-tips"></div>
+            <span class="feature-tag">Preparedness</span>
+          </div>
+          <h3>Safety Tips</h3>
+          <p>
+            Select a safety category—from campus night walks and dorm fire safety to cyber hygiene and
+            first aid—for practical Do's &amp; Don'ts.
+          </p>
+        </div>
+        <div class="feature-footer">
+          <span>Select Safety Category</span>
+          <span class="arrow-slot"></span>
+        </div>
+      </a>
+
+      <!-- 4. My Location -->
+      <a href="location.html" class="feature-card theme-location">
+        <div>
+          <div class="feature-top">
+            <div class="feature-icon" id="icon-location"></div>
+            <span class="feature-tag">Live Radar</span>
+          </div>
+          <h3>My Location</h3>
+          <p>
+            Display your current GPS or campus coordinates, locate nearby emergency blue-light stations
+            and safe zones, and simulate sharing your location.
+          </p>
+        </div>
+        <div class="feature-footer">
+          <span>Display My Location</span>
+          <span class="arrow-slot"></span>
+        </div>
+      </a>
+
+      <!-- 5. Safety Quiz -->
+      <a href="quiz.html" class="feature-card theme-quiz">
+        <div>
+          <div class="feature-top">
+            <div class="feature-icon" id="icon-quiz"></div>
+            <span class="feature-tag">Interactive Check</span>
+          </div>
+          <h3>Safety Quiz</h3>
+          <p>
+            Answer realistic campus emergency scenarios and view your personalized Quiz Result,
+            readiness badge, and answer explanations.
+          </p>
+        </div>
+        <div class="feature-footer">
+          <span>Start Quiz &amp; View Result</span>
+          <span class="arrow-slot"></span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Readiness Checklist & Daily Tip -->
+    <section class="home-lower-grid">
+      <div class="card">
+        <div class="section-heading">
+          <h2>Student Readiness Checklist</h2>
+          <span>Auto-updated from your activity</span>
+        </div>
+        <div class="check-list" id="readiness-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <h2>Quick Campus Safety Tip</h2>
+          <span>Daily Highlight</span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 14px;">
+          Save at least two trusted contacts (Campus Security + a family/roommate ICE contact) and
+          review your dorm's nearest fire exit route during your first week on campus.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="contacts.html" class="btn btn-outline">Check Saved Contacts</a>
+          <a href="tips.html" class="btn btn-primary">Explore All Tips</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="mobile-nav"></nav>
+
+  <script src="app.js"></script>
+  <script>
+    SafetyApp.renderChrome('home');
+
+    // Inject icons cleanly
+    document.getElementById('hero-sos-icon').innerHTML = SafetyApp.getIconSvg('sos', 18);
+    document.getElementById('icon-sos').innerHTML = SafetyApp.getIconSvg('sos', 26);
+    document.getElementById('icon-contacts').innerHTML = SafetyApp.getIconSvg('contacts', 25);
+    document.getElementById('icon-tips').innerHTML = SafetyApp.getIconSvg('tips', 25);
+    document.getElementById('icon-location').innerHTML = SafetyApp.getIconSvg('location', 25);
+    document.getElementById('icon-quiz').innerHTML = SafetyApp.getIconSvg('quiz', 25);
+    document.querySelectorAll('.arrow-slot').forEach(el => {
+      el.innerHTML = SafetyApp.getIconSvg('arrowRight', 17);
+    });
+
+    document.getElementById('banner-auth-btn').addEventListener('click', () => SafetyApp.openAuthModal());
+
+    function renderDashboard() {
+      const student = SafetyApp.getStudent();
+      const bannerBtn = document.getElementById('banner-auth-btn');
+      if (student) {
+        document.getElementById('banner-title').textContent = `Signed in as ${student.fullName} (${student.studentCode})`;
+        document.getElementById('banner-sub').textContent = 'Your contacts, safety tips, location check-ins, and quiz results are synced to the SQLite database.';
+        bannerBtn.textContent = 'Switch Student';
+        bannerBtn.className = 'btn btn-outline';
+      } else {
+        document.getElementById('banner-title').textContent = 'Multi-Student Database Ready';
+        document.getElementById('banner-sub').textContent = 'Sign in or create a Student ID account to save your own contacts, tips, check-ins, and quiz scores.';
+        bannerBtn.textContent = 'Sign In / Register';
+        bannerBtn.className = 'btn btn-primary';
+      }
+
+      const contacts = SafetyApp.getContacts();
+      const reviewed = SafetyApp.getReviewedTips();
+      const quizResult = SafetyApp.getQuizResult();
+      const locCheckin = SafetyApp.getLocationCheckin();
+
+      document.getElementById('stat-contacts').textContent = contacts.length;
+      document.getElementById('stat-tips').textContent = `${reviewed.length} / 18`;
+
+      if (quizResult) {
+        document.getElementById('stat-quiz').textContent = `${quizResult.percent}%`;
+        document.getElementById('stat-quiz-sub').textContent = quizResult.rank;
+      } else {
+        document.getElementById('stat-quiz').textContent = 'Not Taken';
+        document.getElementById('stat-quiz-sub').textContent = 'Complete 6 questions';
+      }
+
+      if (locCheckin) {
+        document.getElementById('stat-loc').textContent = 'Verified';
+        document.getElementById('stat-loc-sub').textContent = locCheckin.zone || 'GPS Shared';
+      } else {
+        document.getElementById('stat-loc').textContent = 'Standby';
+        document.getElementById('stat-loc-sub').textContent = 'Tap My Location';
+      }
+
+      const checklist = [
+        {
+          label: 'Emergency contacts configured (3+)',
+          ok: contacts.length >= 3,
+          status: `${contacts.length} saved`,
+          href: 'contacts.html'
+        },
+        {
+          label: 'Reviewed campus safety guidelines',
+          ok: reviewed.length >= 3,
+          status: `${reviewed.length} checked`,
+          href: 'tips.html'
+        },
+        {
+          label: 'Verified campus location check-in',
+          ok: Boolean(locCheckin),
+          status: locCheckin ? 'Checked in' : 'Pending',
+          href: 'location.html'
+        },
+        {
+          label: 'Completed student safety quiz',
+          ok: Boolean(quizResult),
+          status: quizResult ? `${quizResult.score}/${quizResult.total} (${quizResult.percent}%)` : 'Not taken',
+          href: 'quiz.html'
+        }
+      ];
+
+      document.getElementById('readiness-list').innerHTML = checklist.map(item => `
+        <a href="${item.href}" class="check-item">
+          <div class="check-item-left">
+            <span style="width:10px;height:10px;border-radius:50%;background:${item.ok ? '#059669' : '#d97706'};flex-shrink:0;"></span>
+            <span>${item.label}</span>
+          </div>
+          <span class="status-pill ${item.ok ? 'status-ok' : 'status-warn'}">${item.status}</span>
+        </a>
+      `).join('');
+    }
+
+    renderDashboard();
+    window.addEventListener('safetysteps:updated', renderDashboard);
+    SafetyApp.init('home');
+  </script>
+</body>
+</html>

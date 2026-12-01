@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOS Assistant — SafetySteps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <div class="page-icon theme-sos" id="page-icon"></div>
+        <div>
+          <h1 class="page-title">SOS Assistant</h1>
+          <p class="page-subtitle">Safe drill mode: confirm SOS simulation to activate emergency instructions.</p>
+        </div>
+      </div>
+      <a href="index.html" class="back-link">
+        <span id="back-arrow"></span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+    <div class="sos-layout">
+      <!-- Left: Confirm SOS Simulation Panel -->
+      <section class="card sos-trigger-panel">
+        <span class="feature-tag" style="background:#ffe4e6;color:#be123c;">Step 1 • Confirm SOS Simulation</span>
+        <h2 style="margin-top:12px;font-size:1.3rem;">Select Emergency Scenario</h2>
+        <p style="color:var(--text-muted);font-size:0.88rem;margin-top:4px;">
+          Choose a situation to practice or simulate an SOS alert without calling real responders.
+        </p>
+
+        <div class="scenario-pills" id="scenario-pills"></div>
+
+        <div class="sos-orb-wrap">
+          <div class="sos-orb-ring"></div>
+          <div class="sos-orb-ring delay"></div>
+          <button class="sos-orb-btn" id="sos-trigger-btn" type="button">
+            <strong>SOS</strong>
+            <span>Tap to Trigger</span>
+          </button>
+        </div>
+
+        <p style="font-size:0.82rem;color:var(--text-light);" id="sos-hint">
+          Press the SOS button above to open the simulation confirmation prompt.
+        </p>
+
+        <!-- Confirm SOS Simulation Box -->
+        <div class="sos-confirm-box" id="confirm-box" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+            <strong style="color:#9f1239;font-size:1rem;">Confirm SOS Simulation?</strong>
+            <span class="status-pill" style="background:#ffe4e6;color:#be123c;" id="confirm-scenario-badge">Campus Threat</span>
+          </div>
+          <p style="font-size:0.87rem;color:var(--text-muted);margin-bottom:14px;">
+            This will simulate broadcasting your location to Campus Security and your priority contacts,
+            and display immediate emergency instructions for this scenario.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sos" id="confirm-sim-btn" style="flex:1;">
+              Confirm SOS Simulation
+            </button>
+            <button type="button" class="btn btn-outline" id="cancel-sim-btn">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Emergency Instructions Panel -->
+      <section class="card instructions-panel" id="instructions-panel">
+        <div id="instructions-standby">
+          <span class="feature-tag" style="background:#f1f5f9;color:#475569;">Step 2 • Emergency Instructions</span>
+          <h2 style="margin-top:12px;font-size:1.25rem;">Awaiting SOS Simulation Confirmation</h2>
+          <p style="color:var(--text-muted);font-size:0.92rem;margin-top:8px;">
+            Once you tap <strong>SOS</strong> and click <strong>Confirm SOS Simulation</strong>, this screen
+            will immediately display:
+          </p>
+          <div class="step-list" style="margin-top:16px;">
+            <div class="instruction-step">
+              <div class="step-num" style="background:#64748b;">1</div>
+              <div>
+                <strong>Immediate Action Protocol</strong>
+                <p style="font-size:0.86rem;color:var(--text-muted);">Clear, numbered steps tailored to Medical, Fire, Late-Night Walk, or Campus Threat.</p>
+              </div>
+            </div>
+            <div class="instruction-step">
+              <div class="step-num" style="background:#64748b;">2</div>
+              <div>
+                <strong>Simulated Dispatch Status</strong>
+                <p style="font-size:0.86rem;color:var(--text-muted);">Timestamped alert log showing campus dispatch and saved ICE contact notification.</p>
+              </div>
+            </div>
+            <div class="instruction-step">
+              <div class="step-num" style="background:#64748b;">3</div>
+              <div>
+                <strong>One-Tap Follow-Up Actions</strong>
+                <p style="font-size:0.86rem;color:var(--text-muted);">Quick links to your saved emergency contacts and live location share panel.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="instructions-active" hidden>
+          <div class="alert-banner">
+            <div>
+              <strong style="display:block;font-size:0.98rem;" id="active-alert-title">SOS SIMULATION ACTIVE</strong>
+              <span style="font-size:0.8rem;" id="active-alert-time">Triggered just now • Drill Mode</span>
+            </div>
+            <button type="button" class="btn btn-outline" id="reset-sim-btn" style="padding:7px 12px;font-size:0.8rem;">
+              End Simulation
+            </button>
+          </div>
+
+          <h2 style="font-size:1.22rem;" id="instruction-heading">Emergency Instructions</h2>
+          <p style="color:var(--text-muted);font-size:0.88rem;margin-top:4px;" id="instruction-summary"></p>
+
+          <div class="step-list" id="instruction-steps"></div>
+
+          <div class="sim-log" id="sim-log"></div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+            <a href="contacts.html" class="btn btn-primary">Open Saved Contacts</a>
+            <a href="location.html" class="btn btn-outline">View My Location</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="mobile-nav"></nav>
+
+  <script src="app.js"></script>
+  <script>
+    SafetyApp.renderChrome('sos');
+    document.getElementById('page-icon').innerHTML = SafetyApp.getIconSvg('sos', 26);
+    document.getElementById('back-arrow').innerHTML = SafetyApp.getIconSvg('arrowLeft', 16);
+
+    const SCENARIOS = {
+      threat: {
+        label: 'Campus Threat',
+        summary: 'Follow Run • Hide • Tell protocol immediately and keep your phone silenced.',
+        steps: [
+          { title: 'Move to a Safe Location (Run)', text: 'Leave the immediate area using the safest exit route away from the hazard. Leave belongings behind.' },
+          { title: 'Secure & Conceal (Hide)', text: 'If exit is blocked, lock and barricade the door, turn off lights, silence your phone ringer and vibration.' },
+          { title: 'Share Exact Building & Room', text: 'Send your building name, floor, and room number to Campus Security Dispatch silently via text or SOS log.' },
+          { title: 'Await Official All-Clear', text: 'Stay inside until verified campus authorities or uniformed responders unlock the area.' }
+        ]
+      },
+      medical: {
+        label: 'Medical Emergency',
+        summary: 'Stay calm, protect the injured student, and guide Student Health / EMS to your exact spot.',
+        steps: [
+          { title: 'Check Scene Safety First', text: 'Ensure there is no electrical, traffic, or chemical hazard before approaching the injured person.' },
+          { title: 'Call EMS / Campus Medical', text: 'Dial 112 / 911 or Campus Medical (555-0142) and clearly state consciousness and breathing status.' },
+          { title: 'Do Not Move Unless Unsafe', text: 'Keep the person still if a head, neck, or back injury is suspected. Apply gentle pressure to bleeding with clean cloth.' },
+          { title: 'Send a Spotter to the Entrance', text: 'If others are nearby, ask someone to wait at the building entrance to guide paramedics directly.' }
+        ]
+      },
+      fire: {
+        label: 'Fire & Smoke',
+        summary: 'Evacuate immediately via stairs—never use elevators—and gather at the assembly point.',
+        steps: [
+          { title: 'Activate Nearest Pull Alarm', text: 'If the building alarm is not yet sounding, pull the nearest fire alarm station on your way out.' },
+          { title: 'Use Stairs, Never Elevators', text: 'Close doors behind you to slow smoke spread. Check closed doors with the back of your hand before opening.' },
+          { title: 'Stay Low Under Smoke', text: 'If smoke is present, stay close to the floor where the air is clearer and cover mouth/nose with cloth.' },
+          { title: 'Report to Assembly Zone', text: 'Move at least 100 meters away from the building and check in with your Dorm Warden or safety lead.' }
+        ]
+      },
+      nightwalk: {
+        label: 'Late-Night Walk',
+        summary: 'Increase visibility, head toward lit campus hubs or blue-light phones, and request an escort.',
+        steps: [
+          { title: 'Move to a Well-Lit Public Building', text: 'Walk purposefully toward the library, student union, or nearest emergency blue-light call box.' },
+          { title: 'Request Campus Safe Escort', text: 'Call Campus Security (555-0199) for a walking escort or shuttle pickup from your current landmark.' },
+          { title: 'Stay on Speaker with a Trusted Contact', text: 'Keep a priority contact on the line while sharing your live location status.' },
+          { title: 'Keep Hands Free & Stay Alert', text: 'Remove earbuds so you can hear surroundings clearly and keep your phone accessible.' }
+        ]
+      }
+    };
+
+    let selectedKey = 'threat';
+    let simActive = false;
+
+    const pillsEl = document.getElementById('scenario-pills');
+    const confirmBox = document.getElementById('confirm-box');
+    const standbyEl = document.getElementById('instructions-standby');
+    const activeEl = document.getElementById('instructions-active');
+    const panelEl = document.getElementById('instructions-panel');
+
+    function renderScenarioPills() {
+      pillsEl.innerHTML = Object.entries(SCENARIOS).map(([key, item]) => `
+        <button type="button" class="scenario-btn ${key === selectedKey ? 'active' : ''}" data-key="${key}">
+          ${item.label}
+        </button>
+      `).join('');
+
+      pillsEl.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedKey = btn.dataset.key;
+          renderScenarioPills();
+          document.getElementById('confirm-scenario-badge').textContent = SCENARIOS[selectedKey].label;
+          if (simActive) renderActiveInstructions();
+        });
+      });
+    }
+
+    function renderActiveInstructions() {
+      const scenario = SCENARIOS[selectedKey];
+      const contacts = SafetyApp.getContacts();
+      const priorityNames = contacts.filter(c => c.priority).map(c => c.name).slice(0, 2).join(', ') || 'Campus Security';
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      document.getElementById('active-alert-title').textContent = `SOS SIMULATION ACTIVE • ${scenario.label.toUpperCase()}`;
+      document.getElementById('active-alert-time').textContent = `Confirmed at ${now} • Safe Drill Mode (No real call placed)`;
+      document.getElementById('instruction-heading').textContent = `${scenario.label} — Emergency Instructions`;
+      document.getElementById('instruction-summary').textContent = scenario.summary;
+
+      document.getElementById('instruction-steps').innerHTML = scenario.steps.map((step, idx) => `
+        <div class="instruction-step">
+          <div class="step-num">${idx + 1}</div>
+          <div>
+            <strong>${step.title}</strong>
+            <p style="font-size:0.87rem;color:var(--text-muted);margin-top:2px;">${step.text}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('sim-log').innerHTML = `
+        <div class="sim-log-line"><span>[SIM] SOS Simulation confirmed</span><span>${now}</span></div>
+        <div class="sim-log-line"><span>[SIM] Priority contacts alerted: ${priorityNames}</span><span>OK</span></div>
+        <div class="sim-log-line"><span>[SIM] Campus zone coordinates attached</span><span>READY</span></div>
+      `;
+
+      standbyEl.hidden = true;
+      activeEl.hidden = false;
+      panelEl.classList.add('active-alert');
+    }
+
+    document.getElementById('sos-trigger-btn').addEventListener('click', () => {
+      document.getElementById('confirm-scenario-badge').textContent = SCENARIOS[selectedKey].label;
+      confirmBox.hidden = false;
+      document.getElementById('sos-hint').textContent = 'Review the scenario and click "Confirm SOS Simulation" below.';
+    });
+
+    document.getElementById('cancel-sim-btn').addEventListener('click', () => {
+      confirmBox.hidden = true;
+      document.getElementById('sos-hint').textContent = 'Simulation cancelled. Tap SOS anytime to start again.';
+      SafetyApp.showToast('SOS simulation cancelled');
+    });
+
+    document.getElementById('confirm-sim-btn').addEventListener('click', async () => {
+      simActive = true;
+      confirmBox.hidden = true;
+      renderActiveInstructions();
+      await SafetyApp.logSosSimulation(SCENARIOS[selectedKey].label);
+      document.getElementById('sos-hint').textContent = 'Simulation active — follow the Emergency Instructions on the right.';
+      SafetyApp.showToast('SOS Simulation confirmed! Emergency instructions displayed.');
+    });
+
+    document.getElementById('reset-sim-btn').addEventListener('click', () => {
+      simActive = false;
+      standbyEl.hidden = false;
+      activeEl.hidden = true;
+      panelEl.classList.remove('active-alert');
+      document.getElementById('sos-hint').textContent = 'Simulation ended. Tap SOS anytime to practice again.';
+      SafetyApp.showToast('SOS simulation ended');
+    });
+
+    renderScenarioPills();
+    window.addEventListener('safetysteps:updated', () => {
+      if (simActive) renderActiveInstructions();
+    });
+    SafetyApp.init('sos');
+  </script>
+</body>
+</html>

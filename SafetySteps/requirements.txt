@@ -1,0 +1,2 @@
+# SafetySteps uses Python 3 standard library only (http.server, sqlite3, hashlib).
+# No external pip packages required.

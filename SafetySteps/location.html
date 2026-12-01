@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Location — SafetySteps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <div class="page-icon theme-location" id="page-icon"></div>
+        <div>
+          <h1 class="page-title">My Location</h1>
+          <p class="page-subtitle">Displays your current coordinates, nearby campus safe zones, and quick check-in.</p>
+        </div>
+      </div>
+      <a href="index.html" class="back-link">
+        <span id="back-arrow"></span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+    <div class="location-layout">
+      <!-- Left: Interactive Campus Location Display -->
+      <section class="card">
+        <div class="section-heading">
+          <h2 id="loc-zone-title">Main Campus Library Plaza</h2>
+          <span class="status-pill status-ok" id="loc-mode-badge">Simulated Campus GPS</span>
+        </div>
+
+        <div class="map-canvas" id="map-canvas">
+          <!-- Stylized Campus Roads -->
+          <div class="map-road" style="left:0;right:0;top:48%;height:14px;"></div>
+          <div class="map-road" style="top:0;bottom:0;left:49%;width:14px;"></div>
+
+          <!-- Nearby Safe Zone Markers -->
+          <div class="safe-marker" style="left:22%;top:26%;"><span class="dot"></span>Security Post (90m)</div>
+          <div class="safe-marker" style="left:77%;top:28%;"><span class="dot"></span>Blue-Light Box #4 (65m)</div>
+          <div class="safe-marker" style="left:26%;top:76%;"><span class="dot"></span>Health Clinic (180m)</div>
+          <div class="safe-marker" style="left:76%;top:74%;"><span class="dot"></span>Safe Shuttle Stop (110m)</div>
+
+          <!-- User Location Pin -->
+          <div class="map-user-pin">
+            <div class="pin-radar"></div>
+            <div class="pin-dot"></div>
+            <div class="pin-label" id="pin-label">You are here</div>
+          </div>
+        </div>
+
+        <div class="coord-grid">
+          <div class="coord-box">
+            <small>Latitude</small>
+            <strong id="coord-lat">37.4275° N</strong>
+          </div>
+          <div class="coord-box">
+            <small>Longitude</small>
+            <strong id="coord-lng">122.1697° W</strong>
+          </div>
+          <div class="coord-box">
+            <small>Signal Accuracy</small>
+            <strong id="coord-acc">±12 m (High)</strong>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" class="btn btn-primary" id="detect-gps-btn">Use Live Device GPS</button>
+          <button type="button" class="btn btn-success" id="checkin-btn">Check In Safe Here</button>
+          <button type="button" class="btn btn-outline" id="copy-loc-btn">Copy Share Link</button>
+        </div>
+      </section>
+
+      <!-- Right: Campus Zones & Nearby Safe Havens -->
+      <aside class="card">
+        <div class="section-heading">
+          <h2>Nearby Safe Zones</h2>
+          <span>Switch Campus Zone</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;" id="zone-pills"></div>
+
+        <div class="check-list" id="safe-zones-list"></div>
+
+        <div style="margin-top:18px;padding:14px;border-radius:12px;background:var(--loc-soft);border:1px solid #a5f3fc;">
+          <strong style="display:block;font-size:0.9rem;color:#0e7490;">Last Safe Check-In</strong>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;" id="last-checkin-text">
+            No check-in recorded yet. Click "Check In Safe Here" to verify your location on the Home dashboard.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="mobile-nav"></nav>
+
+  <script src="app.js"></script>
+  <script>
+    SafetyApp.renderChrome('location');
+    document.getElementById('page-icon').innerHTML = SafetyApp.getIconSvg('location', 25);
+    document.getElementById('back-arrow').innerHTML = SafetyApp.getIconSvg('arrowLeft', 16);
+
+    const CAMPUS_ZONES = [
+      {
+        id: 'library',
+        name: 'Main Campus Library Plaza',
+        short: 'Library Plaza',
+        lat: '37.4275° N',
+        lng: '122.1697° W',
+        acc: '±12 m (High)',
+        havens: [
+          { name: 'Blue-Light Emergency Phone #4', dist: '65 m • 1 min walk', status: '24/7 Active' },
+          { name: 'Central Campus Security Post', dist: '90 m • 1 min walk', status: 'Staffed' },
+          { name: 'Night Safe Shuttle Stop B', dist: '110 m • 2 min walk', status: 'Every 10m' },
+          { name: 'Student Health Triage Clinic', dist: '180 m • 3 min walk', status: 'Open' }
+        ]
+      },
+      {
+        id: 'dorms',
+        name: 'North Residence Hall Courtyard',
+        short: 'North Dorms',
+        lat: '37.4312° N',
+        lng: '122.1721° W',
+        acc: '±10 m (High)',
+        havens: [
+          { name: 'Dorm Warden Reception Desk', dist: '35 m • 1 min walk', status: '24/7 Duty' },
+          { name: 'Blue-Light Emergency Phone #9', dist: '55 m • 1 min walk', status: '24/7 Active' },
+          { name: 'Residence Hall AED Station', dist: '40 m • Lobby', status: 'Ready' },
+          { name: 'North Gate Security Booth', dist: '140 m • 2 min walk', status: 'Staffed' }
+        ]
+      },
+      {
+        id: 'science',
+        name: 'Engineering & Science Quad',
+        short: 'Science Quad',
+        lat: '37.4258° N',
+        lng: '122.1744° W',
+        acc: '±15 m (Good)',
+        havens: [
+          { name: 'Lab Safety & Eyewash Hub', dist: '45 m • Ground Flr', status: 'Open' },
+          { name: 'Blue-Light Emergency Phone #2', dist: '80 m • 1 min walk', status: '24/7 Active' },
+          { name: 'Campus Medical First Aid Unit', dist: '130 m • 2 min walk', status: 'Staffed' },
+          { name: 'Main Loop Safe Shuttle Stop', dist: '150 m • 2 min walk', status: 'Every 10m' }
+        ]
+      }
+    ];
+
+    let currentZone = CAMPUS_ZONES[0];
+
+    function renderZone() {
+      document.getElementById('loc-zone-title').textContent = currentZone.name;
+      document.getElementById('pin-label').textContent = `You • ${currentZone.short}`;
+      document.getElementById('coord-lat').textContent = currentZone.lat;
+      document.getElementById('coord-lng').textContent = currentZone.lng;
+      document.getElementById('coord-acc').textContent = currentZone.acc;
+
+      document.getElementById('zone-pills').innerHTML = CAMPUS_ZONES.map(z => `
+        <button type="button" class="scenario-btn ${z.id === currentZone.id ? 'active' : ''}"
+          style="${z.id === currentZone.id ? 'background:var(--loc);border-color:var(--loc);' : 'border-color:var(--border);'}"
+          data-zone="${z.id}">${z.short}</button>
+      `).join('');
+
+      document.querySelectorAll('#zone-pills button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentZone = CAMPUS_ZONES.find(z => z.id === btn.dataset.zone) || CAMPUS_ZONES[0];
+          document.getElementById('loc-mode-badge').textContent = 'Simulated Campus GPS';
+          renderZone();
+        });
+      });
+
+      document.getElementById('safe-zones-list').innerHTML = currentZone.havens.map(h => `
+        <div class="check-item">
+          <div>
+            <strong style="display:block;font-size:0.9rem;">${h.name}</strong>
+            <span style="font-size:0.78rem;color:var(--text-light);">${h.dist}</span>
+          </div>
+          <span class="status-pill status-ok">${h.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function refreshCheckinBanner() {
+      const saved = SafetyApp.getLocationCheckin();
+      if (saved) {
+        document.getElementById('last-checkin-text').textContent =
+          `Verified safe at ${saved.zone} (${saved.lat}, ${saved.lng}) at ${saved.time}.`;
+      } else {
+        document.getElementById('last-checkin-text').textContent =
+          'No check-in recorded yet. Click "Check In Safe Here" to verify your location on the Home dashboard.';
+      }
+    }
+
+    document.getElementById('detect-gps-btn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        SafetyApp.showToast('Geolocation not supported; using simulated campus GPS.');
+        return;
+      }
+      SafetyApp.showToast('Requesting device GPS location...');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = `${Math.abs(pos.coords.latitude).toFixed(4)}° ${pos.coords.latitude >= 0 ? 'N' : 'S'}`;
+          const lng = `${Math.abs(pos.coords.longitude).toFixed(4)}° ${pos.coords.longitude >= 0 ? 'E' : 'W'}`;
+          const acc = `±${Math.round(pos.coords.accuracy)} m (Live GPS)`;
+          currentZone = { ...currentZone, name: 'Live Device Location', short: 'Live GPS', lat, lng, acc };
+          document.getElementById('loc-mode-badge').textContent = 'Live Browser GPS';
+          renderZone();
+          SafetyApp.showToast('Live GPS coordinates updated!');
+        },
+        () => {
+          SafetyApp.showToast('GPS permission unavailable — keeping simulated campus coordinates.');
+        },
+        { timeout: 6000 }
+      );
+    });
+
+    document.getElementById('checkin-btn').addEventListener('click', async () => {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      await SafetyApp.saveLocationCheckin({
+        zone: currentZone.name,
+        lat: currentZone.lat,
+        lng: currentZone.lng,
+        time
+      });
+      refreshCheckinBanner();
+      SafetyApp.showToast(`Safe check-in saved for ${currentZone.short}!`);
+    });
+
+    document.getElementById('copy-loc-btn').addEventListener('click', async () => {
+      const shareText = `SafetySteps Location: ${currentZone.name} (${currentZone.lat}, ${currentZone.lng})`;
+      try {
+        await navigator.clipboard.writeText(shareText);
+        SafetyApp.showToast('Location summary copied to clipboard!');
+      } catch (_) {
+        SafetyApp.showToast(shareText);
+      }
+    });
+
+    renderZone();
+    refreshCheckinBanner();
+    window.addEventListener('safetysteps:updated', refreshCheckinBanner);
+    SafetyApp.init('location');
+  </script>
+</body>
+</html>
